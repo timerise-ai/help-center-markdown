@@ -13,7 +13,11 @@ import Link from "next/link";
 
 import type { HelpCategoryId } from "@/lib/help/config";
 import { helpHref } from "@/lib/help/paths";
-import { type BreadcrumbItem, breadcrumbJsonLd, serializeJsonLd } from "@/lib/help/seo";
+import {
+  type BreadcrumbItem,
+  breadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/help/seo";
 import type { HelpStrings } from "@/lib/help/strings";
 
 type Props = {
@@ -23,10 +27,20 @@ type Props = {
   articleTitle?: string;
 };
 
-export default function HelpBreadcrumb({ locale, strings, category, articleTitle }: Props) {
-  const items: BreadcrumbItem[] = [{ name: strings.title, href: helpHref.home(locale) }];
+export default function HelpBreadcrumb({
+  locale,
+  strings,
+  category,
+  articleTitle,
+}: Props) {
+  const items: BreadcrumbItem[] = [
+    { name: strings.title, href: helpHref.home(locale) },
+  ];
   if (category) {
-    items.push({ name: strings.categories[category].label, href: helpHref.category(locale, category) });
+    items.push({
+      name: strings.categories[category].label,
+      href: helpHref.category(locale, category),
+    });
   }
   if (articleTitle) items.push({ name: articleTitle, href: null });
 
@@ -34,7 +48,9 @@ export default function HelpBreadcrumb({ locale, strings, category, articleTitle
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items)) }}
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd(items)),
+        }}
       />
       <nav aria-label={strings.breadcrumbs} className="mb-8">
         <ol className="flex flex-wrap items-center gap-1">
@@ -83,7 +99,9 @@ export default function HelpCategoryCard({ locale, category, strings }: Props) {
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
             <h2>{meta.label}</h2>
-            <span>{plural(locale, strings.articleCount, category.articleCount)}</span>
+            <span>
+              {plural(locale, strings.articleCount, category.articleCount)}
+            </span>
           </div>
           <p>{meta.description}</p>
         </div>
@@ -109,7 +127,7 @@ type Props = {
 
 export default function HelpArticleList({ locale, articles }: Props) {
   return (
-    <ol className="flex flex-col gap-2">
+    <ol className="flex flex-col gap-2" data-help-article-list>
       {articles.map((article, index) => (
         <li key={`${article.category}/${article.slug}`}>
           <Link
@@ -120,7 +138,9 @@ export default function HelpArticleList({ locale, articles }: Props) {
             <span aria-hidden="true">{index + 1}</span>
             <span className="min-w-0 flex-1">
               <span className="block">{article.title}</span>
-              {article.description && <span className="block">{article.description}</span>}
+              {article.description && (
+                <span className="block">{article.description}</span>
+              )}
               {article.tags.length > 0 && (
                 // Spans, not links: the whole row is already an anchor.
                 <span className="mt-2 flex flex-wrap gap-1.5">
@@ -183,17 +203,18 @@ existing article styles).
 
 ## States the host must style
 
-| Hook | Meaning |
-|---|---|
-| `[data-help-nav] a[aria-current=page]` | active article / home |
-| `[data-help-chevron][data-open]` | category expanded |
-| `[role=option][data-active]` | keyboard-highlighted search result |
-| `[data-help-search-results]` | result popover |
-| `[data-help-card]` | category card, article row, featured link |
-| `[data-help-tag]` | tag chip: an `<a>` in `HelpTagChips`, a `<span>` inside list rows |
-| `[data-help-tags]` | chip list |
-| `[data-help-untranslated]` | fallback-language notice |
-| `[data-help-icon=search\|menu\|close\|<category>]` | icon slots |
+| Hook                                               | Meaning                                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `[data-help-nav] a[aria-current=page]`             | active article / home                                                           |
+| `[data-help-chevron][data-open]`                   | category expanded                                                               |
+| `[role=option][data-active]`                       | keyboard-highlighted search result                                              |
+| `[data-help-search-results]`                       | result popover                                                                  |
+| `[data-help-card]`                                 | category card, article row, featured link                                       |
+| `[data-help-tag]`                                  | tag chip: an `<a>` in `HelpTagChips`, a `<span>` inside list rows               |
+| `[data-help-tags]`                                 | chip list                                                                       |
+| `[data-help-untranslated]`                         | fallback-language notice                                                        |
+| `[data-help-icon=search\|menu\|close\|<category>]` | icon slots                                                                      |
+| `[data-help-article-list]`                         | Article list root; lets the host style the list and reset its default numbering |
 
 Hooks emitted by the shell, header, navigation tree and drawer
 ([ui.md](ui.md)) and by search ([search.md](search.md)) are included above.
